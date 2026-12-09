@@ -1,6 +1,6 @@
 {
-  "engine": "studies/0.2",
-  "commit": "b7547ad6c4a60ee96001386514d9353381b3c840",
+  "engine": "studies/0.3",
+  "commit": "a826e7b8404fd09de7a4a14410ae15e3d936ef7b",
   "browser": "158.0.8127.0",
   "seed": 42,
   "dimensions": [
@@ -26,25 +26,25 @@
       "technique": "liquid",
       "sequence": "sparse",
       "file": "liquid-sparse.png",
-      "pixel_sha256": "2a7c3dd973802d68756d1fb64badf4b7c0526f2e11c14c5316cbf15176c40b7d"
+      "pixel_sha256": "c0dbab703a49ed5b758f5e195f4696eda2110e9822d4bc8070c570d229dd48c8"
     },
     {
       "technique": "liquid",
       "sequence": "burst",
       "file": "liquid-burst.png",
-      "pixel_sha256": "694f07387c045367a371e6b519edf9610e5636e600e92a45547d1870352ca7a2"
+      "pixel_sha256": "4e4dbd5fb19112c795a3efed820c60f4000f37a1032c1aa0636b1e64ba7c01e6"
     },
     {
       "technique": "geometry",
       "sequence": "sparse",
       "file": "geometry-sparse.png",
-      "pixel_sha256": "f28693379ca5f1ba9a7bcf6ba84e7a55a94d2b1ec99da7deaf953f019930606e"
+      "pixel_sha256": "5c8bf0a936f596808f43c15fbeacb333f21dc25c441acf1c1f76aae478674f29"
     },
     {
       "technique": "geometry",
       "sequence": "burst",
       "file": "geometry-burst.png",
-      "pixel_sha256": "6b0b5d5be3f98560e6f9c8ca7803b0ac03474a685b14a3a0f5063b34a966fea0"
+      "pixel_sha256": "49f928a0c138dda5ec9c539d7ae1c5ee402610ea0fac3b89162968d6aae32eb6"
     },
     {
       "technique": "flow",
@@ -62,13 +62,13 @@
       "technique": "impasto",
       "sequence": "sparse",
       "file": "impasto-sparse.png",
-      "pixel_sha256": "ae7d1d81205f8c4c994d2db231bec2166f0baaa0da21bd7fe944233b48f80a57"
+      "pixel_sha256": "9b2a096e93fb770eb505488957837806e91de5c5c4f9f94ec3b203a3e7e8000d"
     },
     {
       "technique": "impasto",
       "sequence": "burst",
       "file": "impasto-burst.png",
-      "pixel_sha256": "194ef19cd613398f57d12c00aa44e1d74578a8f53608c6a0ab8835d36b4692f6"
+      "pixel_sha256": "aea828ab0f0fcd3572e4c8df71c8f90f3fd3c26f7250fa068b2ee87246a799be"
     }
   ]
 }

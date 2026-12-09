@@ -19,7 +19,7 @@ with sync_playwright() as p:
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     sheet = Image.new('RGB',(720,5*230),'#22252a')
     labels = ImageDraw.Draw(sheet)
-    manifest = dict(engine='studies/0.2', commit=subprocess.check_output(
+    manifest = dict(engine='studies/0.3', commit=subprocess.check_output(
         ['git','rev-parse','HEAD'],cwd=root,text=True).strip(),browser=browser.version,
         seed=42, dimensions=[3840,2160], step_seconds=1/60, samples=360, renders=[])
     for row, technique in enumerate(['action','liquid','geometry','flow','impasto']):

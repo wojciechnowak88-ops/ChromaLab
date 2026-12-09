@@ -15,11 +15,11 @@ export function randomSource(seed){
   return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
 }
 const palette=['#182e38','#507a78','#be5c3c','#d4af62'];
-function action(c,events,r){
+function action(c,events,r,light,colors){
   for(let pass=0;pass<13;pass++){
     let x=events[0].x,y=events[0].y,vx=0,vy=0;
     const phase=r()*6.28,drag=.87+r()*.07,spread=10+r()*65;
-    c.strokeStyle=c.fillStyle=palette[pass%4]; c.lineCap='round';
+    c.strokeStyle=c.fillStyle=colors[pass%4]; c.lineCap='round';
     for(const e of events){
       const px=x,py=y;
       vx=drag*vx+.023*(e.x+spread*Math.sin(e.t*3+phase)-x);
@@ -34,7 +34,7 @@ function action(c,events,r){
     }
   }
 }
-function flow(c,events,r){
+function flow(c,events,r,light,colors){
   const phase=r()*Math.PI*2;
   for(let i=0;i<events.length;i+=3){
     const e=events[i];
@@ -47,14 +47,15 @@ function flow(c,events,r){
         const v=1.8*Math.sin(x/95-phase)-.45*Math.cos((x+y)/27);
         x+=u+1.1;y+=v;c.lineTo(x,y);
       }
-      c.lineWidth=.3+r()*.65;c.strokeStyle=palette[i%4];c.globalAlpha=.30;c.stroke();
+      c.lineWidth=.3+r()*.65;c.strokeStyle=colors[i%4];c.globalAlpha=.30;c.stroke();
     }
   }
   c.globalAlpha=1;
 }
-function liquid(c,events,r){
+function liquid(c,events,r,light,colors){
+  const tint=colors===palette?[38,104,114]:channels(colors[0]);
   const w=480,h=270,n=w*h,water=new Float32Array(n),grain=new Float32Array(n);
-  const dye=new Float32Array(n),dry=new Float32Array(n);
+  const dye=new Float32Array(n),dry=new Float32Array(n),extent=new Float32Array(n);
   let next=new Float32Array(n),mobile=new Float32Array(n);
   for(let p=0;p<n;p++)grain[p]=r();
   for(let tick=0;tick<events.length+100;tick+=2){
@@ -63,8 +64,10 @@ function liquid(c,events,r){
       const rad=8+20*Math.sqrt(e.pressure);
       for(let y=Math.floor(e.y/2-rad);y<=e.y/2+rad;y++)
         for(let x=Math.floor(e.x/2-rad);x<=e.x/2+rad;x++){
-          const a=Math.max(0,1-Math.hypot(x-e.x/2,y-e.y/2)/rad);
-          const p=y*w+x;water[p]+=a*.45;dye[p]+=a*.11;
+          const distance=Math.hypot(x-e.x/2,y-e.y/2);
+          const rough=2.5*Math.sin(x*.31+y*.19)+2*Math.cos(x*.14-y*.26);
+          const a=Math.min(1,Math.max(0,(rad+rough-distance)/3));
+          const p=y*w+x;extent[p]=Math.max(extent[p],a);water[p]+=a*.45;dye[p]+=a*.11;
         }
     }
     next.fill(0);mobile.fill(0);
@@ -85,21 +88,23 @@ function liquid(c,events,r){
   const layer=document.createElement('canvas');layer.width=w;layer.height=h;
   const g=layer.getContext('2d'),im=g.createImageData(w,h);
   for(let p=0;p<n;p++){
-    const a=1-Math.exp(-(dry[p]+dye[p])*(1.9+.7*grain[p]));
-    im.data.set([38+28*a,104-34*a,114-30*a,255*a],p*4);
+    const front=Math.max(0,extent[p]-Math.min(extent[p-1]||0,extent[p+1]||0,extent[p-w]||0,extent[p+w]||0));
+    const a=1-Math.exp(-(dry[p]+dye[p])*(.65+.6*grain[p])-front*(1.6+grain[p]));
+    im.data.set([tint[0]+28*a,tint[1]-34*a,tint[2]-30*a,255*a],p*4);
   }
   g.putImageData(im,0,0);c.drawImage(layer,0,0,960,540);
 }
-function impasto(c,events,r){
+function impasto(c,events,r,light,colors){
   const w=960,h=540,z=new Float32Array(w*h),paint=new Uint8Array(w*h);
   for(let pass=0;pass<9;pass++){
-    const offset=(r()-.5)*85,tilt=r()*.9-.45;
+    const offset=(r()-.5)*76,tilt=r()*1.2-.6,phase=r()*6.28;
     for(const e of events){
       if(e.pressure<.025)continue;
-      const a=5+29*Math.sqrt(e.pressure),cx=Math.round(e.x),cy=Math.round(e.y+offset);
+      const a=(5+29*Math.sqrt(e.pressure))*(.85+.29*Math.sin(e.t*4+phase));
+      const cx=Math.round(e.x+17*Math.cos(e.t*2+phase)),cy=Math.round(e.y+offset+18*Math.sin(e.t*2.7+phase));
       for(let j=-Math.ceil(a);j<=a;j++)for(let i=-5;i<=5;i++){
         const p=(cy+j)*w+cx+i+Math.round(j*tilt);
-        const ridge=.5+.5*Math.cos(j*2.2+pass);
+        const ridge=.5+.5*Math.cos(j*(.8+.25*Math.sin(e.t+phase))+pass+1.8*Math.sin(e.t*3+j*.08));
         z[p]=Math.max(z[p]*.68, (.4+.6*ridge)*Math.sqrt(1-Math.min(1,(j/a)**2))*(1+e.pressure)*3);
         paint[p]=pass%4;
       }
@@ -107,19 +112,20 @@ function impasto(c,events,r){
   }
   const layer=document.createElement('canvas');layer.width=w;layer.height=h;
   const g=layer.getContext('2d'),im=g.createImageData(w,h);
-  const pigments=[[26,56,59],[75,119,114],[176,81,52],[192,155,86]];
+  const pigments=colors!==palette?colors.map(channels):[[26,56,59],[75,119,114],[176,81,52],[192,155,86]];
   for(let p=w;p<w*h-w;p++){
     if(!z[p])continue;
-    const slope=(z[p-1]-z[p+1])*.17+(z[p-w]-z[p+w])*.24;
+    const slope=light*((z[p-1]-z[p+1])*.28+(z[p-w]-z[p+w])*.42);
     const rgb=pigments[paint[p]];
     for(let k=0;k<3;k++)im.data[p*4+k]=rgb[k]*(1+slope)+Math.max(0,slope)*40;
     im.data[p*4+3]=255;
   }
   g.putImageData(im,0,0);c.drawImage(layer,0,0);
 }
-export function medium(canvas,name,seed,events){
+function channels(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));}
+export function medium(canvas,name,seed,events,light=1,colors=palette){
   const c=canvas.getContext('2d'),r=randomSource(seed);
   c.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
   c.fillStyle='#e9dfc7';c.fillRect(0,0,960,540);
-  ({action,flow,liquid,impasto})[name](c,events,r);
+  ({action,flow,liquid,impasto})[name](c,events,r,light,colors);
 }
