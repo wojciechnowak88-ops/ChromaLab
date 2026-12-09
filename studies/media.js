@@ -53,15 +53,20 @@ function flow(c,events,r,light,colors){
   c.globalAlpha=1;
 }
 function liquid(c,events,r,light,colors){
-  const tint=colors===palette?[38,104,114]:channels(colors[0]);
+  const pigments=colors===palette?[[78,138,155],[153,105,115],[52,92,122]]:colors.slice(0,3).map(channels);
+  const phase=r()*6.28;
+  for(let glaze=0;glaze<3;glaze++){
+  const tint=pigments[glaze];
   const w=480,h=270,n=w*h,water=new Float32Array(n),grain=new Float32Array(n);
   const dye=new Float32Array(n),dry=new Float32Array(n),extent=new Float32Array(n);
   let next=new Float32Array(n),mobile=new Float32Array(n);
   for(let p=0;p<n;p++)grain[p]=r();
   for(let tick=0;tick<events.length+100;tick+=2){
-    const e=events[tick];
+    const sample=events[tick];
+    const e=sample && {...sample,x:sample.x+glaze*15*Math.sin(sample.t+phase),
+      y:sample.y+(glaze-1)*29+glaze*13*Math.cos(sample.t*2+phase)};
     if(e && e.pressure>.02){
-      const rad=8+20*Math.sqrt(e.pressure);
+      const rad=(19+38*Math.sqrt(e.pressure))*(1-.24*glaze);
       for(let y=Math.floor(e.y/2-rad);y<=e.y/2+rad;y++)
         for(let x=Math.floor(e.x/2-rad);x<=e.x/2+rad;x++){
           const distance=Math.hypot(x-e.x/2,y-e.y/2);
@@ -89,10 +94,11 @@ function liquid(c,events,r,light,colors){
   const g=layer.getContext('2d'),im=g.createImageData(w,h);
   for(let p=0;p<n;p++){
     const front=Math.max(0,extent[p]-Math.min(extent[p-1]||0,extent[p+1]||0,extent[p-w]||0,extent[p+w]||0));
-    const a=1-Math.exp(-(dry[p]+dye[p])*(.65+.6*grain[p])-front*(1.6+grain[p]));
-    im.data.set([tint[0]+28*a,tint[1]-34*a,tint[2]-30*a,255*a],p*4);
+    const a=1-Math.exp(-(dry[p]+dye[p])*(.25+.24*grain[p])-front*(.15+.65*grain[p])*Math.max(0,Math.sin((p%w)*.05+phase)));
+    im.data.set([tint[0]+28*a,tint[1]-34*a,tint[2]-30*a,255*a*(grain[p]>.95 && extent[p]<.85?.24:.79)],p*4);
   }
   g.putImageData(im,0,0);c.drawImage(layer,0,0,960,540);
+  }
 }
 function impasto(c,events,r,light,colors){
   const w=960,h=540,z=new Float32Array(w*h),paint=new Uint8Array(w*h);
@@ -123,9 +129,9 @@ function impasto(c,events,r,light,colors){
   g.putImageData(im,0,0);c.drawImage(layer,0,0);
 }
 function channels(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));}
-export function medium(canvas,name,seed,events,light=1,colors=palette){
+export function medium(canvas,name,seed,events,light=1,colors=palette,ground='#e9dfc7'){
   const c=canvas.getContext('2d'),r=randomSource(seed);
   c.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
-  c.fillStyle='#e9dfc7';c.fillRect(0,0,960,540);
+  c.fillStyle=ground;c.fillRect(0,0,960,540);
   ({action,flow,liquid,impasto})[name](c,events,r,light,colors);
 }

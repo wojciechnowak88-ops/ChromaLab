@@ -1,6 +1,6 @@
 {
   "engine": "studies/0.3",
-  "commit": "a826e7b8404fd09de7a4a14410ae15e3d936ef7b",
+  "commit": "af42d502e90d87ea74299ca9fe37694cc075b63d",
   "browser": "158.0.8127.0",
   "seed": 42,
   "dimensions": [
@@ -26,13 +26,13 @@
       "technique": "liquid",
       "sequence": "sparse",
       "file": "liquid-sparse.png",
-      "pixel_sha256": "c0dbab703a49ed5b758f5e195f4696eda2110e9822d4bc8070c570d229dd48c8"
+      "pixel_sha256": "6bd495b86c7d02beebfd6773b146977457291df0eee4085f880acd019ebea259"
     },
     {
       "technique": "liquid",
       "sequence": "burst",
       "file": "liquid-burst.png",
-      "pixel_sha256": "4e4dbd5fb19112c795a3efed820c60f4000f37a1032c1aa0636b1e64ba7c01e6"
+      "pixel_sha256": "d8888955d3b105225f22e7369e3d98bec2202e3653871286ce1ecb04ee169da0"
     },
     {
       "technique": "geometry",
