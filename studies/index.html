@@ -1,0 +1,24 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHROMA LAB 8 · Studia malarskie</title>
+<style>body{background:#17191b;color:#eadfc9;font:16px system-ui;margin:4vw}canvas{width:100%;height:auto;display:block;margin:1em 0}button,input{font:inherit;padding:.6em;background:#27292b;color:inherit;border:1px solid #888}h1{font-family:Georgia;font-weight:400}</style>
+<h1>Studia malarskie</h1><label>Technika <select id="tech"><option value="geometry">Harmonic Geometry</option><option value="action">Action Painting</option><option value="liquid">Liquid Memory</option><option value="flow">Spectral Flow</option><option value="impasto">Impasto</option></select></label> <label>Gest <select id="sequence"><option value="sparse">Oszczędny</option><option value="burst">Wybuch i wygasanie</option></select></label> <label>Seed <input id="seed" type="number" value="42"></label> <button id="render">Maluj</button> <button id="save">Eksport PNG 4K</button>
+<canvas width="3840" height="2160" aria-label="Studium Harmonic Geometry"></canvas>
+<script type="module">
+import {geometry} from './geometry.js';
+import {medium,score} from './media.js';
+const canvas=document.querySelector('canvas');
+const render=()=>{
+ const seed=Number(document.querySelector('#seed').value),tech=document.querySelector('#tech');
+ const events=score(document.querySelector('#sequence').value);
+ canvas.setAttribute('aria-label',tech.selectedOptions[0].textContent);
+ if(tech.value==='geometry') geometry(canvas,seed,events);
+ else medium(canvas,tech.value,seed,events);
+};
+document.querySelector('#render').onclick=render;
+document.querySelector('#save').onclick=()=>canvas.toBlob(blob=>{
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=document.querySelector('#tech').value+'.png';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+});
+render();
+</script></html>

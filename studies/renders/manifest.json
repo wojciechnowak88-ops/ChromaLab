@@ -1,0 +1,74 @@
+{
+  "engine": "studies/0.2",
+  "commit": "b7547ad6c4a60ee96001386514d9353381b3c840",
+  "browser": "158.0.8127.0",
+  "seed": 42,
+  "dimensions": [
+    3840,
+    2160
+  ],
+  "step_seconds": 0.016666666666666666,
+  "samples": 360,
+  "renders": [
+    {
+      "technique": "action",
+      "sequence": "sparse",
+      "file": "action-sparse.png",
+      "pixel_sha256": "92d285785d1af8b8929e290d11fa47bed37f4eafd7e49666198517c47ca7b6c2"
+    },
+    {
+      "technique": "action",
+      "sequence": "burst",
+      "file": "action-burst.png",
+      "pixel_sha256": "a6b6c8a967909b3d9b55e697d6684fa0f3ef071b1898fb712c386f2018444166"
+    },
+    {
+      "technique": "liquid",
+      "sequence": "sparse",
+      "file": "liquid-sparse.png",
+      "pixel_sha256": "2a7c3dd973802d68756d1fb64badf4b7c0526f2e11c14c5316cbf15176c40b7d"
+    },
+    {
+      "technique": "liquid",
+      "sequence": "burst",
+      "file": "liquid-burst.png",
+      "pixel_sha256": "694f07387c045367a371e6b519edf9610e5636e600e92a45547d1870352ca7a2"
+    },
+    {
+      "technique": "geometry",
+      "sequence": "sparse",
+      "file": "geometry-sparse.png",
+      "pixel_sha256": "f28693379ca5f1ba9a7bcf6ba84e7a55a94d2b1ec99da7deaf953f019930606e"
+    },
+    {
+      "technique": "geometry",
+      "sequence": "burst",
+      "file": "geometry-burst.png",
+      "pixel_sha256": "6b0b5d5be3f98560e6f9c8ca7803b0ac03474a685b14a3a0f5063b34a966fea0"
+    },
+    {
+      "technique": "flow",
+      "sequence": "sparse",
+      "file": "flow-sparse.png",
+      "pixel_sha256": "b278dd59068db46b892aec061208582252310fc1170c9f8b0382245d0df7d1b6"
+    },
+    {
+      "technique": "flow",
+      "sequence": "burst",
+      "file": "flow-burst.png",
+      "pixel_sha256": "5e4f257d496c7cd9c4d3b176d738f54e224e49e4ab885ffc17465255dc706319"
+    },
+    {
+      "technique": "impasto",
+      "sequence": "sparse",
+      "file": "impasto-sparse.png",
+      "pixel_sha256": "ae7d1d81205f8c4c994d2db231bec2166f0baaa0da21bd7fe944233b48f80a57"
+    },
+    {
+      "technique": "impasto",
+      "sequence": "burst",
+      "file": "impasto-burst.png",
+      "pixel_sha256": "194ef19cd613398f57d12c00aa44e1d74578a8f53608c6a0ab8835d36b4692f6"
+    }
+  ]
+}
