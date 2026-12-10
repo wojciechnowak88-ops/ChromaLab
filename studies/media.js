@@ -62,6 +62,7 @@ function liquid(c,events,r,light,colors){
   const main=groups[0],echo=groups.find(e=>Math.abs(e.i-main.i)>2);
   if(!main.energy)return;
   const pigments=colors===palette?[[167,84,43],[34,94,135],[30,53,76]]:colors.map(channels);
+  let wetBed=null;
   function wash(cx,cy,length,width,angle,pigment,load){
     const phase=r()*6.28;
     c.save();c.translate(cx,cy);c.rotate(angle);
@@ -101,13 +102,31 @@ function liquid(c,events,r,light,colors){
       c.fillRect(x,y,.35+r(),.28+r()*.55);
     }
     c.restore();
+    const footprint=new Path2D();
+    footprint.addPath(path,new DOMMatrix().translate(cx,cy).rotate(angle*180/Math.PI));
+    if(wetBed){
+      c.save();c.clip(wetBed);
+      // Pigment from the new brush migrates beyond its own edge only on damp paper.
+      c.translate(cx,cy);c.rotate(angle);
+      for(let k=0;k<20;k++){
+        const u=r(),x=(u-.5)*length,y=width*(r()-.5);
+        const radius=(.42+r()*.8)*width;
+        const plume=c.createRadialGradient(x,y,0,x,y,radius);
+        plume.addColorStop(0,rgba(.21));plume.addColorStop(.68,rgba(.09));plume.addColorStop(1,rgba(0));
+        c.fillStyle=plume;c.fillRect(x-radius,y-radius,2*radius,2*radius);
+      }
+      c.restore();
+    }
+    wetBed=footprint;
   }
   const theta=(main.i/7-.5)*1.85;
   const x=195+main.i*68,y=140+main.i*26;
   const echoX=195+echo.i*68,echoY=370-main.i*11;
   wash(echoX,echoY,210+echo.energy*175,33,-theta-.27,pigments[1],.54);
   wash(x,y,310+120*main.energy,47,theta,pigments[0],.70);
-  wash(x+13,y+9,236,21,theta+.09,pigments[1],.52);
+  const balance=echo.energy/Math.max(.001,main.energy);
+  const bridge=(echo.i-main.i)/7;
+  wash(x+bridge*62,y+balance*29,180+88*balance,12+18*balance,theta+bridge*.6,pigments[1],.58);
   wash(x+50,y+13,120,7,theta+.14,pigments[2].map(v=>v*.38),.94);
 }
 function impasto(c,events,r,light,colors){

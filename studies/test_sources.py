@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
     wav=work/'tonic.wav'
     with wave.open(str(wav),'wb') as out:
         out.setparams((1,2,44100,0,'NONE',''));out.writeframes((signal*32767).astype('<i2').tobytes())
-    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--disable-gpu','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+str(wav)])
+    b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+str(wav)])
     tab=b.new_page(permissions=['microphone']);errors=[]
     tab.on('pageerror',lambda e:errors.append(str(e)))
     tab.goto(f'http://127.0.0.1:{server.server_port}/')
@@ -48,22 +48,40 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
         with Image.open(work/(source+'.png')) as im:
             assert im.size==(3840,2160) and max(im.convert('RGB').getextrema()[0])-min(im.convert('RGB').getextrema()[0])>10
         print('Live',source,tab.locator('#paintInfo').inner_text(),flush=True)
-    tab.click('#synth');tab.click('#play')
-    for style in ['action','liquid','geometry','flow','impasto']:
-        tab.select_option('#brush',style);tab.click('#newPainting')
-        tab.wait_for_function('paintCount>=2')
-        with tab.expect_download() as dl:tab.click('#exportPainting')
-        dl.value.save_as(work/('live-'+style+'.png'))
-        with Image.open(work/('live-'+style+'.png')) as im:
-            assert im.size==(3840,2160)
-            assert im.convert('RGB').getextrema()[0][1]-im.convert('RGB').getextrema()[0][0]>8
-        print('Live engine',style,flush=True)
+    for source in ['file','mic','synth']:
+        if source=='file':
+            tab.set_input_files('#file',wav);tab.locator('#player').evaluate('el=>el.loop=true')
+        else:
+            tab.click('#'+source)
+            if source=='synth':tab.click('#play')
+        tab.wait_for_function('(s)=>sourceMode===s',arg=source)
+        for style in ['action','liquid','geometry','flow','impasto']:
+            tab.select_option('#brush',style);tab.click('#newPainting')
+            tab.wait_for_function('paintCount>=2')
+            with tab.expect_download() as dl:tab.click('#exportPainting')
+            dl.value.save_as(work/('live-'+style+'.png'))
+            with Image.open(work/('live-'+style+'.png')) as im:
+                assert im.size==(3840,2160)
+                assert im.convert('RGB').getextrema()[0][1]-im.convert('RGB').getextrema()[0][0]>8
+            print('Live engine',source,style,flush=True)
     tab.click('#pausePainting')
     frozen=tab.evaluate('paperCanvas.toDataURL()')
+    tab.evaluate("""()=>{const draw=gl.drawArrays.bind(gl);gl.drawArrays=(...args)=>{
+       draw(...args);if(window.frameProbe)return;
+       const p=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+       gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,p);
+       window.frameProbe=[...new Set(p.filter((_,i)=>i%4!==3))].length;
+    }}""")
     tab.click('#openVisual')
     for mode in ['fractal','wave','xy','field','fft','orbit']:
         tab.select_option('#view',mode);tab.wait_for_timeout(200)
         assert tab.evaluate('previousMode')==mode
+        if mode=='fractal':
+            tab.wait_for_function("gl && gpuCanvas.style.display!=='none' && document.querySelector('#renderstatus').textContent.includes('96')")
+            info=tab.evaluate("""()=>{const e=gl.getExtension('WEBGL_debug_renderer_info'),p=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+              gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,p);
+              return [gl.getParameter(e.UNMASKED_RENDERER_WEBGL),window.frameProbe,gl.getError()]}""")
+            print('WebGL',info,flush=True);assert info[1]>1 and info[2]==0
     tab.click('#openPainter')
     assert frozen==tab.evaluate('paperCanvas.toDataURL()')
     print('Six visualization modes and exact painting preservation passed',flush=True)
