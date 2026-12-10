@@ -48,7 +48,26 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
         with Image.open(work/(source+'.png')) as im:
             assert im.size==(3840,2160) and max(im.convert('RGB').getextrema()[0])-min(im.convert('RGB').getextrema()[0])>10
         print('Live',source,tab.locator('#paintInfo').inner_text(),flush=True)
-    tab.click('#synth');tab.set_input_files('#instantFile',wav)
+    tab.click('#synth');tab.click('#play')
+    for style in ['action','liquid','geometry','flow','impasto']:
+        tab.select_option('#brush',style);tab.click('#newPainting')
+        tab.wait_for_function('paintCount>=2')
+        with tab.expect_download() as dl:tab.click('#exportPainting')
+        dl.value.save_as(work/('live-'+style+'.png'))
+        with Image.open(work/('live-'+style+'.png')) as im:
+            assert im.size==(3840,2160)
+            assert im.convert('RGB').getextrema()[0][1]-im.convert('RGB').getextrema()[0][0]>8
+        print('Live engine',style,flush=True)
+    tab.click('#pausePainting')
+    frozen=tab.evaluate('paperCanvas.toDataURL()')
+    tab.click('#openVisual')
+    for mode in ['fractal','wave','xy','field','fft','orbit']:
+        tab.select_option('#view',mode);tab.wait_for_timeout(200)
+        assert tab.evaluate('previousMode')==mode
+    tab.click('#openPainter')
+    assert frozen==tab.evaluate('paperCanvas.toDataURL()')
+    print('Six visualization modes and exact painting preservation passed',flush=True)
+    tab.set_input_files('#instantFile',wav)
     for style in ['geometry','liquid','impasto','action','flow']:
         tab.select_option('#brush',style);tab.click('#instantRender')
         tab.wait_for_function("s=>document.querySelector('#instantStatus').textContent.includes(' s · '+s+' ·')",arg=style)

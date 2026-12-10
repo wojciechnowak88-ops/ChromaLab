@@ -52,53 +52,63 @@ function flow(c,events,r,light,colors){
   }
   c.globalAlpha=1;
 }
+// Reserve the channel between the two strongest separated phrases. Each wash
+// has its own dry edge, water load and local granulation, in print coordinates.
 function liquid(c,events,r,light,colors){
-  const pigments=colors===palette?[[78,138,155],[153,105,115],[52,92,122]]:colors.slice(0,3).map(channels);
-  const phase=r()*6.28;
-  for(let glaze=0;glaze<3;glaze++){
-  const tint=pigments[glaze];
-  const w=480,h=270,n=w*h,water=new Float32Array(n),grain=new Float32Array(n);
-  const dye=new Float32Array(n),dry=new Float32Array(n),extent=new Float32Array(n);
-  let next=new Float32Array(n),mobile=new Float32Array(n);
-  for(let p=0;p<n;p++)grain[p]=r();
-  for(let tick=0;tick<events.length+100;tick+=2){
-    const sample=events[tick];
-    const e=sample && {...sample,x:sample.x+glaze*15*Math.sin(sample.t+phase),
-      y:sample.y+(glaze-1)*29+glaze*13*Math.cos(sample.t*2+phase)};
-    if(e && e.pressure>.02){
-      const rad=(19+38*Math.sqrt(e.pressure))*(1-.24*glaze);
-      for(let y=Math.floor(e.y/2-rad);y<=e.y/2+rad;y++)
-        for(let x=Math.floor(e.x/2-rad);x<=e.x/2+rad;x++){
-          const distance=Math.hypot(x-e.x/2,y-e.y/2);
-          const rough=2.5*Math.sin(x*.31+y*.19)+2*Math.cos(x*.14-y*.26);
-          const a=Math.min(1,Math.max(0,(rad+rough-distance)/3));
-          const p=y*w+x;extent[p]=Math.max(extent[p],a);water[p]+=a*.45;dye[p]+=a*.11;
-        }
-    }
-    next.fill(0);mobile.fill(0);
-    for(let p=w+1;p<n-w-1;p++){
-      if(water[p]<.00005){dry[p]+=dye[p];continue;}
-      let remaining=water[p],pigment=dye[p];
-      for(const q of [p-1,p+1,p-w,p+w]){
-        const moved=Math.max(0,water[p]-water[q])*(.12+.065*grain[q]);
-        const carried=dye[p]*moved/water[p];
-        next[q]+=moved;mobile[q]+=carried;remaining-=moved;pigment-=carried;
+  const groups=Array.from({length:8},(_,i)=>{
+    const segment=events.slice(Math.floor(i*events.length/8),Math.floor((i+1)*events.length/8));
+    return {i,energy:segment.reduce((sum,e)=>sum+e.pressure**2,0)/(segment.length||1)};
+  }).sort((a,b)=>b.energy-a.energy);
+  const main=groups[0],echo=groups.find(e=>Math.abs(e.i-main.i)>2);
+  if(!main.energy)return;
+  const pigments=colors===palette?[[167,84,43],[34,94,135],[30,53,76]]:colors.map(channels);
+  function wash(cx,cy,length,width,angle,pigment,load){
+    const phase=r()*6.28;
+    c.save();c.translate(cx,cy);c.rotate(angle);
+    const path=new Path2D();
+    for(let side=0;side<2;side++){
+      for(let i=0;i<=100;i++){
+        const u=side?1-i/100:i/100;
+        const spread=width*Math.sin(Math.PI*u)**.68*(.61+.25*Math.sin(7*u+phase)+.14*Math.cos(16*u+phase));
+        const y=width*.38*Math.sin(5*u+phase)+(side?1:-1)*spread+
+          Math.sin(Math.PI*u)*(1+3*u)*(r()-.5);
+        const x=(u-.5)*length;
+        if(!side && !i)path.moveTo(x,y);else path.lineTo(x,y);
       }
-      const loss=Math.min(remaining,.016+.012*grain[p]);
-      const fixed=pigment*Math.min(1,loss/Math.max(.00001,remaining)*1.4);
-      next[p]+=remaining-loss;dry[p]+=fixed;mobile[p]+=pigment-fixed;
     }
-    water.set(next);dye.set(mobile);
+    path.closePath();c.clip(path);
+    const tint=pigment.map(v=>Math.round(v*.73+22));
+    const rgba=a=>'rgba('+tint.join(',')+','+a+')';
+    const grad=c.createLinearGradient(-length/2,0,length/2,width);
+    grad.addColorStop(0,rgba(.03));grad.addColorStop(.30,rgba(load*.48));
+    grad.addColorStop(.72,rgba(load));grad.addColorStop(1,rgba(load*.19));
+    c.fillStyle=grad;c.fillRect(-length,-width*2,2*length,4*width);
+    // Pigment catches only on short sections of the receding front.
+    for(let j=0;j<4;j++){
+      c.save();const x=(r()-.5)*length*.8;
+      c.beginPath();c.rect(x,-2*width,8+r()*length*.12,4*width);c.clip();
+      c.strokeStyle=rgba(.32*load);c.lineWidth=.8+r()*2;c.stroke(path);c.restore();
+    }
+    for(let k=0;k<9;k++){
+      const x=(r()-.5)*length,y=(r()-.5)*width,rad=width*(.30+r());
+      const bloom=c.createRadialGradient(x,y,0,x,y,rad);
+      bloom.addColorStop(0,rgba(load*.18));bloom.addColorStop(1,rgba(0));
+      c.fillStyle=bloom;c.fillRect(x-rad,y-rad,rad*2,rad*2);
+    }
+    for(let k=0;k<length*width*.17;k++){
+      const u=r(),x=(u-.5)*length,y=(r()-.5)*width*2.5;
+      c.fillStyle=u<.42?'rgba(250,246,232,.45)':rgba(.12);
+      c.fillRect(x,y,.35+r(),.28+r()*.55);
+    }
+    c.restore();
   }
-  const layer=document.createElement('canvas');layer.width=w;layer.height=h;
-  const g=layer.getContext('2d'),im=g.createImageData(w,h);
-  for(let p=0;p<n;p++){
-    const front=Math.max(0,extent[p]-Math.min(extent[p-1]||0,extent[p+1]||0,extent[p-w]||0,extent[p+w]||0));
-    const a=1-Math.exp(-(dry[p]+dye[p])*(.25+.24*grain[p])-front*(.15+.65*grain[p])*Math.max(0,Math.sin((p%w)*.05+phase)));
-    im.data.set([tint[0]+28*a,tint[1]-34*a,tint[2]-30*a,255*a*(grain[p]>.95 && extent[p]<.85?.24:.79)],p*4);
-  }
-  g.putImageData(im,0,0);c.drawImage(layer,0,0,960,540);
-  }
+  const theta=(main.i/7-.5)*1.85;
+  const x=195+main.i*68,y=140+main.i*26;
+  const echoX=195+echo.i*68,echoY=370-main.i*11;
+  wash(echoX,echoY,210+echo.energy*175,33,-theta-.27,pigments[1],.54);
+  wash(x,y,310+120*main.energy,47,theta,pigments[0],.70);
+  wash(x+13,y+9,236,21,theta+.09,pigments[1],.52);
+  wash(x+50,y+13,120,7,theta+.14,pigments[2].map(v=>v*.38),.94);
 }
 function impasto(c,events,r,light,colors){
   const w=960,h=540,z=new Float32Array(w*h),paint=new Uint8Array(w*h);
@@ -132,6 +142,6 @@ function channels(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));}
 export function medium(canvas,name,seed,events,light=1,colors=palette,ground='#e9dfc7'){
   const c=canvas.getContext('2d'),r=randomSource(seed);
   c.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
-  c.fillStyle=ground;c.fillRect(0,0,960,540);
+  if(ground){c.fillStyle=ground;c.fillRect(0,0,960,540);}
   ({action,flow,liquid,impasto})[name](c,events,r,light,colors);
 }

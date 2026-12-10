@@ -4,7 +4,7 @@ export function geometry(canvas, seed, events, colors, ground='#e9dfc7') {
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
   const ctx=canvas.getContext('2d');
   ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
-  ctx.fillStyle=ground; ctx.fillRect(0,0,960,540);
+  if(ground){ctx.fillStyle=ground; ctx.fillRect(0,0,960,540);}
   const [ink,red,ochre,blue]=colors||['#283138','#b64b36','#d7a544','#627e88'];
   const disk=(x,y,r,color)=>{
     ctx.fillStyle=color; ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
@@ -46,7 +46,7 @@ export function geometry(canvas, seed, events, colors, ground='#e9dfc7') {
   }
   disk(727,143,18,blue);disk(766,131,5,red);
   // Fibres and ink flecks break up the large flat fields at print scale.
-  for(let i=0;i<98000;i++){
+  for(let i=0;i<(ground?98000:0);i++){
     ctx.fillStyle=i%2?'rgba(255,250,230,.12)':'rgba(57,39,33,.09)';
     ctx.fillRect(random()*960,random()*540,.25+random()*1.4,.3+random()*.55);
   }
