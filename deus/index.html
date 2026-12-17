@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEUS — Ateny: Miasto, które chce być szczęśliwe</title>
+<style>
+:root{--bg:#10151b;--panel:#19222c;--panel2:#202c38;--ink:#edf1ed;--muted:#aab7bf;--gold:#d8b46a;--line:#354451;--blue:#8eb8cf}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111820,#17212a 55%,#10151b);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 20px 20px;max-width:1050px;margin:auto;border-bottom:1px solid var(--line)}
+.kicker{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700}
+h1{font:500 clamp(30px,5vw,48px)/1.08 Georgia,serif;margin:8px 0}
+.sub{color:var(--muted);max-width:760px}.wrap{max-width:1050px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:16px}
+.card{background:rgba(25,34,44,.96);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 30px #0002}
+h2{font:500 24px Georgia,serif;margin:0 0 12px;color:#f2dfb6}h3{margin:0 0 5px;font-size:16px}p{margin:8px 0}.muted{color:var(--muted)}
+.scene{min-height:180px;background:linear-gradient(110deg,#243441dd,#1a2934dd),radial-gradient(circle at 80% 10%,#a17a3b55,transparent 35%);border:1px solid #53616a;border-radius:12px;padding:18px;margin-bottom:14px}
+.scene .place{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.portraits{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.person{padding:10px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;text-align:center;cursor:pointer}
+.person:hover,.person.active{border-color:var(--gold);background:#2b3540}.person .glyph{font:30px Georgia;color:var(--gold)}.person small{display:block;color:var(--muted);font-size:11px}
+.dialogue{display:flex;flex-direction:column;gap:10px;max-height:410px;overflow:auto;padding-right:3px}
+.bubble{padding:12px 14px;border-radius:12px;background:#202d38;border:1px solid #344450}.bubble.player{background:#263a46;border-color:#587181;margin-left:9%}
+.speaker{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.04em}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{border:1px solid #637987;background:#263743;color:var(--ink);padding:10px 13px;border-radius:9px;font:inherit;cursor:pointer}
+button:hover{background:#344a59;border-color:var(--gold)}button.primary{background:#806333;border-color:#c39b54;color:#fff}
+textarea{width:100%;min-height:78px;background:#111a21;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#111a21;border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;color:var(--gold);font-size:20px}
+.progress{height:6px;background:#0d141a;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--gold);width:0;transition:.3s}
+.note{font-size:12px;color:var(--muted)}.hide{display:none}.choices button{display:block;width:100%;text-align:left;margin:8px 0}
+footer{max-width:1050px;margin:0 auto 30px;padding:0 16px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.portraits{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="kicker">DEUS · pierwszy grywalny epizod · wersja 0.1</div>
+<h1>Ateny: Miasto, które chce być szczęśliwe</h1>
+<div class="sub">Ateny, umowny rok 399 p.n.e. Miasto wychodzi z wojny, ludzie spierają się o sprawiedliwość, dobrobyt i sens dobrego życia. Rada zaprasza pięciu myślicieli. Ty masz pomóc rozstrzygnąć, co właściwie powinno znaczyć „dobre społeczeństwo”.</div></header>
+<div class="wrap">
+<main class="card">
+<div class="scene" id="scene"><div class="place">Agora w Atenach · poranek</div><h2>Zaproszenie do debaty</h2><p>Miasto ma ograniczone zapasy zboża. Bogaci proponują nagrodzić tych, którzy najwięcej wnieśli do wspólnoty. Rzemieślnicy żądają równego przydziału. Weterani przypominają, że bez nich Ateny mogłyby już nie istnieć.</p><p><b>Twoje zadanie:</b> poprowadzić debatę, zadać pytania filozofom, a na końcu zaproponować regułę podziału zboża.</p></div>
+<h3>Przy stole siedzą</h3>
+<div class="portraits">
+<div class="person active" data-person="socrates"><div class="glyph">Σ</div><b>Sokrates</b><small>pytania, definicje</small></div>
+<div class="person" data-person="plato"><div class="glyph">Π</div><b>Platon</b><small>ład, sprawiedliwość</small></div>
+<div class="person" data-person="aristotle"><div class="glyph">Α</div><b>Arystoteles</b><small>praktyka, umiar</small></div>
+<div class="person" data-person="diogenes"><div class="glyph">Δ</div><b>Diogenes</b><small>prowokacja</small></div>
+<div class="person" data-person="epicurus"><div class="glyph">Ε</div><b>Epikur</b><small>przyjemność, spokój</small></div>
+</div>
+<div class="dialogue" id="dialogue" aria-live="polite">
+<div class="bubble"><div class="speaker">SOKRATES</div> Zanim podzielimy zboże, powiedz: czym jest sprawiedliwość? Nie pytam, komu dać więcej. Pytam, co sprawia, że podział jest sprawiedliwy.</div>
+<div class="bubble"><div class="speaker">DIOGENES</div> A ja pytam, dlaczego pięciu mężczyzn siedzi przy stole, podczas gdy reszta miasta stoi w kolejce. Zacznijmy może od przesunięcia stołu.</div>
+</div>
+<div id="talk" style="margin-top:14px">
+<label for="reply" class="muted">Twoja wypowiedź — możesz wpisać własny argument lub pytanie</label>
+<textarea id="reply" placeholder="Np. Równość nie zawsze oznacza sprawiedliwość. Ale kto ma ocenić zasługi?"></textarea>
+<div class="actions"><button class="primary" id="send">Zabierz głos</button><button id="ask">Poproś o kontrargumenty</button><button id="next">Przejdź do kolejnego etapu →</button></div>
+</div>
+<section id="decision" class="hide">
+<h2 style="margin-top:18px">Decyzja: jak dzielimy zboże?</h2><p class="muted">Wybierz regułę albo wróć do rozmowy i dopracuj własną. Każda reguła ma cenę.</p>
+<div class="choices"><button data-choice="equal">A. Równy przydział dla każdego mieszkańca</button><button data-choice="need">B. Najpierw najbardziej potrzebujący: dzieci, chorzy i ubodzy</button><button data-choice="merit">C. Więcej dla tych, którzy najbardziej służyli miastu</button><button data-choice="hybrid">D. System mieszany: minimum dla wszystkich, reszta według potrzeb i wkładu</button></div></section>
+<section id="outcome" class="hide"><h2 style="margin-top:18px">Pierwsze skutki twojej decyzji</h2><div id="report"></div><div class="actions"><button class="primary" id="replay">Cofnij eksperyment i sprawdź inny wariant</button><button id="finish">Zakończ epizod</button></div></section>
+<section id="end" class="hide"><h2>Epizod zapisany w kronice</h2><p>To nie jest werdykt o twojej moralności. To zapis reguły, którą wybrałeś, argumentów, które padły, oraz skutków, które warto dalej obserwować w symulowanym świecie.</p></section>
+</main>
+<aside>
+<div class="card"><h2>Kronika debaty</h2><div class="progress"><span id="bar"></span></div><div class="stats"><div class="stat"><span class="muted">Etap</span><b id="stage">1 / 3</b></div><div class="stat"><span class="muted">Głosy w debacie</span><b id="count">2</b></div></div><p class="note" style="margin-top:12px">Postacie są interpretacjami inspirowanymi zachowanymi tekstami i tradycją. Dialogi są fikcyjne, nie historyczne cytaty. Ich poglądy nie są identyczne z każdą późniejszą interpretacją.</p></div>
+<div class="card" style="margin-top:14px"><h2>Notatki filozofów</h2><div id="profile"><b>Sokrates</b><p class="muted">Nie podaje gotowej doktryny. Pyta o znaczenie pojęć, ujawnia sprzeczności i prosi o uzasadnienie.</p></div></div>
+<div class="card" style="margin-top:14px"><h2>Co tu testujemy?</h2><ul class="muted"><li>czy odróżniasz równość od sprawiedliwości;</li><li>jak ważysz potrzeby, zasługi i dobro wspólne;</li><li>czy uwzględniasz skutki uboczne;</li><li>czy potrafisz zmienić regułę po kontrargumentach.</li></ul><p class="note">Brak punktów za „właściwą” ideologię. Liczy się tok rozumowania, nie zgodność z autorem gry.</p></div>
+</aside></div>
+<footer>Prototyp lokalny: scenariusz ma zaprogramowane odpowiedzi i rozgałęzienia. Nie jest jeszcze połączony z modelem językowym ani pełnym silnikiem symulacji DEUS.</footer>
+<script>
+const people={
+socrates:{name:"SOKRATES",profile:"Nie podaje gotowej doktryny. Pyta o znaczenie pojęć, ujawnia sprzeczności i prosi o uzasadnienie.",lines:["Powiedziałeś, że zasługi powinny mieć znaczenie. Czy człowiek, który odziedziczył majątek, zasłużył na większy przydział?","Zauważ, że używasz słowa „sprawiedliwy”, jakbyśmy już zgodzili się, co ono znaczy. Spróbujmy od początku.","Jeśli reguła jest dobra tylko wtedy, gdy dotyczy twoich przyjaciół, czy naprawdę jest regułą?"]},
+plato:{name:"PLATON",profile:"Interesuje go sprawiedliwy porządek całości. Pyta, czy instytucje i role służą dobru wspólnemu.",lines:["Miasto nie jest tylko zbiorem prywatnych pragnień. Trzeba zapytać, jaki porządek pozwoli mu trwać.","Równość bez rozeznania może pomylić różne potrzeby. Ale kto ma kompetencję, by rozeznawać?","Sokrates rozbiera pojęcia na części. Ja chciałbym jeszcze zobaczyć, czy z tych części da się zbudować dobre państwo."]},
+aristotle:{name:"ARYSTOTELES",profile:"Szuka rozwiązań praktycznych, proporcji i celu wspólnoty. Rozróżnia równość arytmetyczną i proporcjonalną.",lines:["Równość nie zawsze oznacza identyczny udział. Czasem sprawiedliwość wymaga proporcji, ale proporcji według jakiej miary?","Nie projektujemy idealnego miasta w próżni. Mamy konkretne zapasy, ludzi i ograniczony czas.","Platon, twoje miasto jest piękne na tabliczce. Pokaż mi teraz magazyn zboża i rachunki."]},
+diogenes:{name:"DIOGENES",profile:"Kpi z konwenansów, luksusu i hipokryzji. Sprawdza, czy deklarowane wartości wytrzymują zderzenie z praktyką.",lines:["Wszyscy mówią o cnocie, a każdy zerka, czy sąsiad dostanie mniejszy worek. Wspaniała wspólnota!","Proponuję prosty eksperyment: niech najpierw oddadzą swoje zapasy ci, którzy najgłośniej mówią o zasługach.","Arystoteles chce tabeli. Platon chce idealnego miasta. Ja chcę zobaczyć, kto z was odda własną kolację."]},
+epicurus:{name:"EPIKUR",profile:"Pyta o cierpienie, bezpieczeństwo, przyjaźń i trwały spokój. Nie utożsamia dobrego życia z nieograniczoną konsumpcją.",lines:["Głód nie jest abstrakcją. Jeśli ludzie boją się jutra, trudno mówić o spokoju i przyjaźni.","Nie każda dodatkowa korzyść jest warta konfliktu, który wywoła. Czy ten system zmniejszy lęk, czy go podsyci?","Diogenes, prowokacja może obnażyć próżność. Ale czy nakarmi tych, którzy czekają przed magazynem?"]}
+};
+let selected="socrates",stage=1,count=2;const $=id=>document.getElementById(id);
+function add(name,text,player=false){let d=document.createElement("div");d.className="bubble"+(player?" player":"");d.innerHTML='<div class="speaker">'+name+'</div><div></div>';d.lastChild.textContent=text;$("dialogue").appendChild(d);$("dialogue").scrollTop=$("dialogue").scrollHeight;count++;$("count").textContent=count}
+document.querySelectorAll(".person").forEach(el=>el.onclick=()=>{selected=el.dataset.person;document.querySelectorAll(".person").forEach(x=>x.classList.toggle("active",x===el));$("profile").innerHTML="<b>"+people[selected].name+"</b><p class='muted'>"+people[selected].profile+"</p>";let arr=people[selected].lines;add(people[selected].name,arr[Math.floor(Math.random()*arr.length)])});
+$("send").onclick=()=>{let t=$("reply").value.trim();if(!t)return;add("TY",t,true);$("reply").value="";let p=people[selected],line=p.lines[(count+stage)%p.lines.length];setTimeout(()=>add(p.name,line),180)};
+$("ask").onclick=()=>{add("PLATON","Spróbujmy zestawić stanowiska. Równość chroni przed arbitralnością; pierwszeństwo potrzebujących odpowiada na realne cierpienie; nagradzanie zasług może motywować do służby. Każda zasada może jednak zostać wykorzystana przez tych, którzy ustalają jej kryteria.");add("DIOGENES","A teraz pytanie praktyczne: kto pilnuje pilnujących?");};
+$("next").onclick=()=>{if(stage===1){stage=2;add("NARRATOR","Do debaty dołącza informacja: zapasy wystarczą na 70% zwykłych racji. Nie da się uniknąć niedoboru. Część mieszkańców może wyjechać, a kupcy proponują sprzedaż zboża po wysokiej cenie.");add("ARYSTOTELES","Teraz nie wybieramy między dobrem a złem. Wybieramy, które ryzyko uznajemy za mniej niesprawiedliwe.");$("scene").querySelector("h2").textContent="Nowa informacja: niedobór";}else if(stage===2){stage=3;$("talk").classList.add("hide");$("decision").classList.remove("hide");add("NARRATOR","Rada czeka na twoją propozycję. Możesz wybrać jedną z reguł, a potem zobaczyć jej przewidywane skutki.");}$("stage").textContent=stage+" / 3";$("bar").style.width=(stage/3*100)+"%";};
+document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{let c=b.dataset.choice;let data={
+equal:["Równy przydział","Poczucie równego traktowania może wzrosnąć, a administracja jest stosunkowo prosta. Jednak identyczne racje nie uwzględniają niemowląt, chorych ani ludzi wykonujących ciężką pracę. Część mieszkańców uzna tę regułę za uczciwą; inni za ślepą na różnice potrzeb.","Możliwy skutek uboczny: pojawienie się nieformalnego handlu i wymiany racji."],
+need:["Pierwszeństwo potrzeb","Najbardziej narażeni otrzymują większe wsparcie. Może to ograniczyć cierpienie i poprawić przeżywalność, ale wymaga ustalenia kryteriów oraz wiarygodnego rozpoznania potrzeb.","Możliwy skutek uboczny: spory o to, kto naprawdę jest potrzebujący, i pokusa manipulowania oceną."],
+merit:["Podział według zasług","Reguła może zostać odebrana jako nagroda za służbę miastu. Jednocześnie trudno porównać odwagę, pracę, opiekę nad rodziną i wkład w utrzymanie miasta.","Możliwy skutek uboczny: wpływowi mieszkańcy mogą przejąć kontrolę nad definicją zasług."],
+hybrid:["System mieszany","Każdy otrzymuje minimum, a pozostała część jest kierowana według potrzeb i wkładu. Łagodzi to skrajności, ale jest trudniejsze do zarządzania i może tworzyć rozbudowaną biurokrację.","Możliwy skutek uboczny: spory o proporcje, wyjątki i przejrzystość decyzji."]
+};let d=data[c];$("decision").classList.add("hide");$("outcome").classList.remove("hide");$("report").innerHTML="<h3>"+d[0]+"</h3><p>"+d[1]+"</p><p><b>"+d[2]+"</b></p><p class='muted'>To jakościowa hipoteza scenariusza, nie naukowa prognoza. W pełnym DEUS skutki powinien wyliczać jawny model symulacji, a postacie reagować na faktyczny stan świata.</p>";add("NARRATOR","Wybrana reguła: "+d[0]+". Zapisano ją jako eksperyment w kronice.");});
+$("replay").onclick=()=>{stage=2;$("outcome").classList.add("hide");$("decision").classList.remove("hide");$("stage").textContent="2 / 3";add("SOKRATES","Możesz zmienić decyzję. Ale czy zmieniasz ją z powodu nowych argumentów, nowych informacji, czy dlatego, że konsekwencje okazały się niewygodne?")};
+$("finish").onclick=()=>{$("outcome").classList.add("hide");$("end").classList.remove("hide");add("NARRATOR","Epizod zakończony. Twoja decyzja, rozmowy i konsekwencje pozostają w tej sesji.");};
+</script></body></html>
