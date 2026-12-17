@@ -23,7 +23,7 @@ h2{font:500 24px Georgia,serif;margin:0 0 12px;color:#f2dfb6}h3{margin:0 0 5px;f
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 button{border:1px solid #637987;background:#263743;color:var(--ink);padding:10px 13px;border-radius:9px;font:inherit;cursor:pointer}
 button:hover{background:#344a59;border-color:var(--gold)}button.primary{background:#806333;border-color:#c39b54;color:#fff}
-textarea{width:100%;min-height:78px;background:#111a21;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+input,select{width:100%;background:#111a21;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}textarea{width:100%;min-height:78px;background:#111a21;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#111a21;border:1px solid var(--line);border-radius:10px;padding:10px}.stat b{display:block;color:var(--gold);font-size:20px}
 .progress{height:6px;background:#0d141a;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--gold);width:0;transition:.3s}
 .note{font-size:12px;color:var(--muted)}.hide{display:none}.choices button{display:block;width:100%;text-align:left;margin:8px 0}
@@ -61,11 +61,18 @@ footer{max-width:1050px;margin:0 auto 30px;padding:0 16px;color:var(--muted);fon
 <section id="end" class="hide"><h2>Epizod zapisany w kronice</h2><p>To nie jest werdykt o twojej moralności. To zapis reguły, którą wybrałeś, argumentów, które padły, oraz skutków, które warto dalej obserwować w symulowanym świecie.</p></section>
 </main>
 <aside>
+<div class="card" style="margin-bottom:14px"><h2>Połącz z modelem AI</h2>
+<p class="muted">Połączenie przez OpenAI API. To nie loguje Cię do ChatGPT i nie korzysta z abonamentu ChatGPT — potrzebny jest osobny klucz API.</p>
+<label class="muted" for="apiKey">Twój klucz API</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-…" />
+<div class="actions"><button class="primary" id="connectAI">Połącz i sprawdź</button><button id="disconnectAI">Rozłącz</button></div>
+<p id="aiStatus" class="note">Status: tryb scenariuszowy (odpowiedzi zaprogramowane).</p>
+<p class="note">Klucz pozostaje w pamięci tej karty przeglądarki i nie jest zapisywany przez aplikację. Wysyłany jest bezpośrednio do API OpenAI. Nie używaj tu klucza, jeśli nie ufasz urządzeniu lub stronie.</p>
+</div>
 <div class="card"><h2>Kronika debaty</h2><div class="progress"><span id="bar"></span></div><div class="stats"><div class="stat"><span class="muted">Etap</span><b id="stage">1 / 3</b></div><div class="stat"><span class="muted">Głosy w debacie</span><b id="count">2</b></div></div><p class="note" style="margin-top:12px">Postacie są interpretacjami inspirowanymi zachowanymi tekstami i tradycją. Dialogi są fikcyjne, nie historyczne cytaty. Ich poglądy nie są identyczne z każdą późniejszą interpretacją.</p></div>
 <div class="card" style="margin-top:14px"><h2>Notatki filozofów</h2><div id="profile"><b>Sokrates</b><p class="muted">Nie podaje gotowej doktryny. Pyta o znaczenie pojęć, ujawnia sprzeczności i prosi o uzasadnienie.</p></div></div>
 <div class="card" style="margin-top:14px"><h2>Co tu testujemy?</h2><ul class="muted"><li>czy odróżniasz równość od sprawiedliwości;</li><li>jak ważysz potrzeby, zasługi i dobro wspólne;</li><li>czy uwzględniasz skutki uboczne;</li><li>czy potrafisz zmienić regułę po kontrargumentach.</li></ul><p class="note">Brak punktów za „właściwą” ideologię. Liczy się tok rozumowania, nie zgodność z autorem gry.</p></div>
 </aside></div>
-<footer>Prototyp lokalny: scenariusz ma zaprogramowane odpowiedzi i rozgałęzienia. Nie jest jeszcze połączony z modelem językowym ani pełnym silnikiem symulacji DEUS.</footer>
+<footer>DEUS · prototyp 0.2. Rozmowy z postaciami mogą korzystać z OpenAI API po podaniu własnego klucza. Konsekwencje decyzji pozostają na razie scenariuszowymi hipotezami, nie pełną symulacją świata.</footer>
 <script>
 const people={
 socrates:{name:"SOKRATES",profile:"Nie podaje gotowej doktryny. Pyta o znaczenie pojęć, ujawnia sprzeczności i prosi o uzasadnienie.",lines:["Powiedziałeś, że zasługi powinny mieć znaczenie. Czy człowiek, który odziedziczył majątek, zasłużył na większy przydział?","Zauważ, że używasz słowa „sprawiedliwy”, jakbyśmy już zgodzili się, co ono znaczy. Spróbujmy od początku.","Jeśli reguła jest dobra tylko wtedy, gdy dotyczy twoich przyjaciół, czy naprawdę jest regułą?"]},
@@ -88,4 +95,38 @@ hybrid:["System mieszany","Każdy otrzymuje minimum, a pozostała część jest 
 };let d=data[c];$("decision").classList.add("hide");$("outcome").classList.remove("hide");$("report").innerHTML="<h3>"+d[0]+"</h3><p>"+d[1]+"</p><p><b>"+d[2]+"</b></p><p class='muted'>To jakościowa hipoteza scenariusza, nie naukowa prognoza. W pełnym DEUS skutki powinien wyliczać jawny model symulacji, a postacie reagować na faktyczny stan świata.</p>";add("NARRATOR","Wybrana reguła: "+d[0]+". Zapisano ją jako eksperyment w kronice.");});
 $("replay").onclick=()=>{stage=2;$("outcome").classList.add("hide");$("decision").classList.remove("hide");$("stage").textContent="2 / 3";add("SOKRATES","Możesz zmienić decyzję. Ale czy zmieniasz ją z powodu nowych argumentów, nowych informacji, czy dlatego, że konsekwencje okazały się niewygodne?")};
 $("finish").onclick=()=>{$("outcome").classList.add("hide");$("end").classList.remove("hide");add("NARRATOR","Epizod zakończony. Twoja decyzja, rozmowy i konsekwencje pozostają w tej sesji.");};
+
+// Opcjonalna warstwa AI. Klucz jest przechowywany tylko w pamięci tej karty.
+let deusApiKey = "";
+const aiStatus = document.getElementById("aiStatus");
+const setAIStatus = t => { aiStatus.textContent = "Status: " + t; };
+async function callDeusAI(userText, characterKey=selected) {
+  const p = people[characterKey];
+  const transcript = Array.from(document.querySelectorAll("#dialogue .bubble")).slice(-12).map(b => b.innerText).join("\n\n");
+  const instructions = "Jesteś postacią " + p.name + " w historyczno-filozoficznym scenariuszu gry DEUS osadzonym w Atenach około 399 r. p.n.e. Profil postaci: " + p.profile + " Zachowuj charakter, sposób argumentacji i ograniczenia wiedzy tej postaci. To fikcyjna rekonstrukcja inspirowana zachowanymi tekstami, nie prawdziwy cytat. Nie przypisuj postaci wiedzy z przyszłości. Rozmawiaj po polsku, żywo i naturalnie; możesz być dowcipny, uszczypliwy i wchodzić w przekomarzanie z innymi filozofami. Nie zgadzaj się automatycznie z graczem. Zadawaj konkretne pytania, wskazuj założenia, kontrargumenty i możliwe konsekwencje. Nie oceniaj moralnej wartości gracza ani nie przyznawaj punktów za ideologię. Odpowiedź 2–5 zdań.";
+  const response = await fetch("https://api.openai.com/v1/responses", {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+deusApiKey},body:JSON.stringify({model:"gpt-4.1",instructions:instructions,input:"Dotychczasowa rozmowa:\n"+transcript+"\n\nNowa wypowiedź gracza:\n"+userText})});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error?.message || ("Błąd API: " + response.status));
+  const answer = data.output_text || (data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");
+  if (!answer) throw new Error("Model nie zwrócił tekstowej odpowiedzi.");
+  return answer;
+}
+document.getElementById("connectAI").onclick = async () => {
+  const key = document.getElementById("apiKey").value.trim();
+  if (!key) { setAIStatus("wpisz klucz API."); return; }
+  deusApiKey = key; document.getElementById("connectAI").disabled = true; setAIStatus("sprawdzam połączenie…");
+  try { const test = await callDeusAI("Przywitaj się jednym krótkim zdaniem i zadaj mi pytanie o sprawiedliwy podział zboża.", "socrates"); add("SOKRATES · AI",test); setAIStatus("połączono z OpenAI API (gpt-4.1)."); }
+  catch(e) { deusApiKey = ""; setAIStatus("nie udało się połączyć — " + e.message); }
+  finally { document.getElementById("connectAI").disabled = false; }
+};
+document.getElementById("disconnectAI").onclick = () => { deusApiKey = ""; document.getElementById("apiKey").value = ""; setAIStatus("rozłączono. Tryb scenariuszowy."); };
+const scriptedSend = document.getElementById("send").onclick;
+document.getElementById("send").onclick = async () => {
+  const box = document.getElementById("reply"), t = box.value.trim(); if (!t) return;
+  if (!deusApiKey) { scriptedSend(); return; }
+  add("TY",t,true); box.value = ""; document.getElementById("send").disabled = true; setAIStatus("postać zastanawia się nad odpowiedzią…");
+  try { const answer = await callDeusAI(t,selected); add(people[selected].name+" · AI",answer); setAIStatus("połączono z OpenAI API."); }
+  catch(e) { add("SYSTEM","Błąd połączenia z AI: "+e.message); setAIStatus("błąd API — sprawdź klucz i połączenie."); }
+  finally { document.getElementById("send").disabled = false; }
+};
 </script></body></html>
